@@ -1,94 +1,468 @@
+/*
+ * Alice's pages in the SFMIX style. Tokens, header and footer are in site.css.
+ *
+ * Alice renders a sidebar next to the page, with a narrow column on the right.
+ * Here it is one column, like everywhere else on sfmix.org: the sidebar is the
+ * title band with a tab per route server, and what was in the right column is
+ * between the search field and the routes.
+ */
 
-:root {
-  --sfmix-purple: #4b1781;
-  --rs-name: #e01717;
-  --rs-status: white;
-
-  --rpki-valid: #78c800;
-  --rpki-unknown: #ff9f00;
-  --rpki-invalid: #ff273c;
+/* ===== Layout ===== */
+#app { flex: 1; display: flex; flex-direction: column; }
+#app:focus { outline: none; }
+.page { flex: 1; flex-direction: column; min-height: 0; font-size: 1rem; }
+.page-body { display: block; flex: 1; }
+.page-content { display: block; background: none; }
+.page-footer { display: none; } /* Alice's, always empty. Ours is in site.js */
+.main-content-wrapper {
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
 }
+
+/* ===== Title band and tabs ===== */
 .page-sidebar {
-  background-image:
-    linear-gradient(
-      to bottom,
-      rgb(1, 2, 5),
-      rgba(0, 0, 255, 0.246) 500px,
-      rgba(0, 0, 255, 0.246) 100%
-    ), url("/theme/SFMIX-logo.png");
-  background-repeat: repeat-y;
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  padding: 1.5rem max(1.5rem, calc((100% - var(--container-width)) / 2 + 1.5rem)) 0;
+  color: var(--color-white);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-hero-dark) 100%);
 }
-.page-sidebar h2 {
-  color: #ffffff;
-}
-.page-sidebar .routeservers-list .routeserver-id {
-  color: var(--rs-name);
-  font-weight: bold;
-  font-size: medium;
-}
-.page-sidebar .routeservers-list .routeserver-status .bird-version {
-  color: var(--rs-status);
-  font-size: small;
-}
-
-.page-sidebar .sidebar-header {
-  background-image:
-  linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(229, 229, 229, 0.3)), /* Your gradient or solid color background */
-  url('/theme/noise.png'),
-  linear-gradient(to bottom, rgba(255, 255, 255, 0.5), rgba(229, 229, 229, 0.3)); /* Your gradient or solid color background */
-/* Define how each layer repeats */
-background-repeat: repeat, repeat, repeat, no-repeat;
-/* Positioning for each layer */
-background-position: 0 0, 0 0, 0 0, 0 0;
-/* Size for each layer - adjust based on your design */
-background-size: auto, auto, auto, cover;
-/* Opacity adjustments for each noise layer */
-background-blend-mode: lighten, lighten, lighten;
-}
-.logo-image {
-  width: 8em;
-}
-
-.page-sidebar .sidebar-header .title h1,
-.page-sidebar .sidebar-header .title p {
-  color: #222;
-}
-
+.page-sidebar .sidebar-header { display: contents; }
+.page-sidebar .sidebar-header .title { grid-column: 1 / -1; grid-row: 1; margin-bottom: 1.1rem; }
 .page-sidebar .sidebar-header .title h1 {
-  font-weight: bold;
+  margin: 0;
+  padding: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-white);
 }
+.page-sidebar .sidebar-header .title p { margin: 0.35rem 0 0; font-size: 0.95rem; color: rgba(255, 255, 255, 0.78); }
 
-.label-bgp-community-0-63055.label-bgp-community-1-1900.label-bgp-community-2-0 {
-  background-color: var(--sfmix-purple);
+.page-sidebar .sidebar-header .logo,
+.page-sidebar .routeservers-list,
+.page-sidebar .snapshots-link { grid-row: 2; justify-self: start; flex: none; margin: 0; padding: 0; }
+.page-sidebar .routeservers-list > h2 { /* "route servers", for screen readers */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
-.label-bgp-community-0-63055.label-bgp-community-1-1900.label-bgp-community-2-1 {
-  background-color: green;
-}
-.label-bgp-community-0-63055.label-bgp-community-1-1900.label-bgp-community-2-2 {
-  background-color: red;
-}
-.label-bgp-community-0-63055.label-bgp-community-1-1984 {
-  background-color: blue;
-}
+.page-sidebar .routeservers-list > ul { display: flex; height: 100%; }
+.page-sidebar .routeservers-list > ul li { position: relative; padding: 0; }
 
+/* A tab. The version of a route server is outside of its link, so it is put
+   on top of the link's lower half. */
+.page-sidebar .logo a,
+.page-sidebar .snapshots-link a,
+.page-sidebar a.routeserver-id {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 6px 6px 0 0;
+}
+.page-sidebar a.routeserver-id { align-items: flex-start; padding-bottom: 1.6rem; }
+.page-sidebar .routeserver-status {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.5rem;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.page-sidebar .routeservers-list .routeserver-status .bird-version { font-size: 0.75rem; color: rgba(255, 255, 255, 0.65); }
+.page-sidebar .routeservers-list .routeserver-status .api-error { font-size: 0.75rem; color: #ffb0a5; }
+.page-sidebar a:hover,
+.page-sidebar a.routeserver-id:hover { color: var(--color-white); text-decoration: none; background: rgba(255, 255, 255, 0.08); }
+.page-sidebar a:focus-visible { outline-offset: -2px; }
+.page-sidebar a[aria-current="page"],
+.page-sidebar a.routeserver-id[aria-current="page"] { color: var(--color-heading); background: var(--color-bg); }
+.page-sidebar a[aria-current="page"] + .routeserver-status .bird-version { color: var(--color-text-light); }
+.page-sidebar a[aria-current="page"] + .routeserver-status .api-error { color: var(--state-bad-ink); }
 
-/* RPKI */
+/* ===== Page heading: sfmix.org's h2, with the short accent bar ===== */
+.page-header {
+  position: relative;
+  height: auto;
+  margin: 0 0 1.25rem;
+  padding: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-heading);
+  background: none;
+  border-bottom: 2px solid var(--color-border);
+}
+.page-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 64px;
+  height: 2px;
+  background: var(--color-accent);
+}
+/* Empty on the search pages. On a route server and on /data it would only
+   repeat the selected tab. */
+.page-header:empty,
+.page-header:has(> .status-name) { display: none; }
+.page-header .spacer { padding: 0 0.5rem; font-weight: 400; color: var(--color-text-light); }
+
+/* ===== Cards ===== */
+.card {
+  margin: 0;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.card h4 { color: var(--color-heading); }
+.card-header { text-transform: none; }
+
+/* One column: search, filters, status, related neighbors, routes. */
+.details-main.row { display: flex; flex-direction: column; gap: 1rem; margin: 0; }
+.details-main::before, .details-main::after { content: none; }
+.details-main > .col-main,
+.details-main > .col-aside-details { display: contents; }
+.details-main > .col-main > * { order: 6; }
+.details-main > .col-main > :first-child { order: 1; }
+.details-main > .col-aside-details > * { order: 3; }
+.details-main > .col-aside-details > .lookup-filters-editor { order: 2; }
+.details-main > .col-aside-details > .card-related-peers { order: 4; }
+.details-main > .col-main > .quick-links { order: 5; }
+.has-related-peers .details-main { padding-top: 0; }
+
+/* ===== Forms ===== */
+.form-control {
+  height: 2.75rem;
+  font-size: 1rem;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+.form-control::placeholder { color: var(--color-text-light); opacity: 1; }
+.form-control:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(232, 145, 58, 0.25); outline: none; }
+.input-group-addon { color: var(--color-text-light); background: var(--color-bg-alt); border-color: var(--color-border); border-radius: 6px; }
+.input-group .form-control:focus { z-index: 3; }
+.btn-default { color: var(--color-text); background: var(--color-surface); border-color: var(--color-border); border-radius: 6px; text-shadow: none; }
+.btn-default:hover, .btn-default:focus, .btn-default:active:focus {
+  color: var(--color-heading);
+  background: var(--color-bg-alt);
+  border-color: var(--color-accent);
+}
+.btn-extend { color: var(--color-text-light); background: none; }
+.btn-extend:hover { color: var(--color-accent); }
+.text-danger { color: var(--state-bad-ink); }
+
+/* ===== Start page and search ===== */
+.welcome-page .jumbotron { display: none; } /* The band has the title */
+.welcome-page .col-md-8 { float: none; width: auto; padding: 0; }
+.lookup-container .lookup-container .card h2, .welcome-page .card h2 { margin: 0 0 0.75rem; font-size: 1.2rem; font-weight: 600; text-transform: none; color: var(--color-heading); }
+
+.lookup-help {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  grid-template-rows: auto 1fr;
+  gap: 0.5rem 3rem;
+  margin: 2rem 0 0;
+}
+.lookup-help > h3,
+.lookup-help > ul + p { display: none; } /* "Did you know?", "Just start typing!" */
+.lookup-help > p,
+.lookup-help .lookup-examples h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.6;
+  text-transform: none;
+  color: var(--color-heading);
+}
+.lookup-help > ul { margin: 0; padding-left: 1.25rem; }
+.lookup-help li + li { margin-top: 0.3rem; }
+.lookup-help b { font-weight: 600; }
+.lookup-help .lookup-examples { grid-column: 2; grid-row: 1 / span 2; }
+.lookup-examples > ul { width: auto; gap: 0.5rem; margin-top: 0.5rem; }
+.lookup-examples > ul li { flex: none; max-width: 100%; margin: 0; }
+.lookup-examples > ul li .label { margin: 0; padding: 0.4rem 0.7rem; font-size: 0.85rem; box-shadow: none; }
+.lookup-examples > ul li .label-default { color: var(--color-link); background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border); }
+.lookup-examples a:hover .label { box-shadow: inset 0 0 0 1px var(--color-accent); }
+
+/* ===== Filters: a row of selects below the search field ===== */
+.card.lookup-filters-editor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 0.75rem 1.25rem; padding: 0; background: none; border: none; }
+.lookup-filters-editor.card h2 { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 600; text-transform: none; color: var(--color-text-light); }
+.lookup-filters-editor .select-ctrl { font-size: 0.9rem; }
+.lookup-filters-editor .select-ctrl td { padding-bottom: 0; }
+.lookup-filters-editor .select-ctrl select { height: 2.25rem; padding: 0 0.5rem; font-size: 0.9rem; }
+.lookup-filters-editor .select-ctrl .btn { color: var(--color-link); }
+.lookup-filters-editor .select-ctrl .btn-remove { color: var(--state-bad-ink); }
+.lookup-filters-editor .chk-filter-label { height: 2.25rem; margin-bottom: 0; font-weight: 400; font-size: 0.9rem; }
+
+/* ===== Status of the route server, or of the search: one quiet line ===== */
+.col-aside-details > .card:has(> .routeserver-status),
+.col-aside-details > .card:has(> .lookup-result-summary) {
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  background: none;
+  border: none;
+}
+.card > .routeserver-status > tbody,
+.lookup-result-summary ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.card > .routeserver-status tr { display: flex; align-items: baseline; gap: 0.4rem; }
+.card > .routeserver-status td { padding: 0; }
+.card > .routeserver-status b,
+.lookup-result-summary b { font-weight: 600; color: var(--color-text); }
+.lookup-result-summary li { padding: 0; }
+.lookup-result-summary p { margin: 0; }
+.routes-loading.card p { margin: 0; font-family: inherit; font-size: 0.9rem; }
+
+/* ===== Related neighbors =====
+   Up to four sessions on each route server, so it is closed at first to keep
+   the routes in view. The title is the button for it, see site.js. */
+.card-related-peers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0.75rem 2rem; font-size: 0.85rem; }
+.card-related-peers h2 { grid-column: 1 / -1; margin: 0; font-size: 1rem; font-weight: 600; text-transform: none; color: var(--color-heading); }
+.card-related-peers h2[aria-expanded] { justify-self: start; cursor: pointer; }
+.card-related-peers h2[aria-expanded]::before { content: "▸"; display: inline-block; width: 1.1rem; color: var(--color-accent); }
+.card-related-peers h2[aria-expanded="true"]::before { content: "▾"; }
+.card-related-peers h2[aria-expanded]:hover { color: var(--color-accent); }
+.card-related-peers h2[aria-expanded="false"] ~ * { display: none; }
+.card-related-peers h3 { margin: 0; padding-bottom: 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--color-text); border-color: var(--color-border); }
+.card-related-peers .uptime { white-space: nowrap; color: var(--color-text-light); }
+.card-related-peers .peer-stats { white-space: nowrap; }
+.card-related-peers .peer-stats .routes-received,
+.card-related-peers .peer-stats .routes-accepted { color: var(--state-up-ink); }
+.card-related-peers .peer-stats .routes-filtered { color: var(--state-trying-ink); }
+.atooltip i { background: var(--color-hero-dark); }
+.atooltip i::after { border-top-color: var(--color-hero-dark); }
+
+/* Other sessions of the neighbor on this route server */
+.related-peers { position: static; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; overflow: visible; }
+.related-peers li { height: auto; margin: 0; padding: 0; line-height: 1.5; background: none; border: none; box-shadow: none; }
+.related-peers li a { display: block; padding: 0.2rem 0.7rem; font-size: 0.85rem; border: 1px solid var(--color-border); border-radius: 6px; }
+.related-peers li a:hover { border-color: var(--color-accent); }
+.related-peers li.active a { color: #fff; background: var(--color-primary-light); border-color: var(--color-primary-light); }
+
+/* ===== Quick links ===== */
+.quick-links.routes-quick-links, .quick-links.neighbors-quick-links { margin: 0 0 0.25rem; font-size: 0.85rem; text-align: left; }
+.quick-links.quick-links span { color: var(--color-text-light); }
+.quick-links.quick-links li { margin: 0 0 0 0.75rem; padding: 0; background: none; }
+.quick-links.quick-links li a { color: var(--color-link); }
+.quick-links.quick-links li a:hover { color: var(--color-accent); }
+
+/* ===== Section titles, with the lamps of lg.sfmix.org ===== */
+.card-header-neighbors, .card-header-routes {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+.card-header-neighbors.card-header-neighbors, .card-header-routes.card-header-routes { color: var(--color-heading); }
+.card-header-neighbors::before, .card-header-routes::before {
+  content: "–";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--state-idle);
+  border-radius: 4px;
+}
+.card-header-neighbors.established::before, .card-header-routes.received::before { content: "✓"; background: var(--state-up); }
+.card-header-neighbors.down::before, .card-header-routes.filtered::before { content: "✕"; background: var(--state-bad); }
+
+/* ===== Tables ===== */
+.card:has(> .table) { padding: 0; background: none; border: none; border-radius: 0; }
+.routes-view > .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 0; }
+.routes-view > .row::before, .routes-view > .row::after { content: none; }
+.routes-view > .row > * { float: none; width: auto; padding: 0; }
+.routes-pagination-info { margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--color-text-light); }
+
+.table { margin: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; background: var(--color-surface); border-collapse: separate; border-spacing: 0; }
+.table > thead > tr > th {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 2;
+  padding: 0.55rem 0.7rem;
+  font-weight: 600;
+  color: var(--color-white);
+  background: var(--color-primary);
+  border: none;
+}
+.table > tbody > tr > td, .table > tbody > tr > th { padding: 0.5rem 0.7rem; line-height: 1.5; border-top: none; border-bottom: 1px solid var(--color-border); }
+.table-striped > tbody > tr:nth-of-type(odd) { background: none; }
+.table-striped > tbody > tr:hover { background: var(--color-bg-alt); }
+
+.table-protocols { color: var(--color-text); }
+.table-protocols th.col-neighbor-attr a, .table-protocols th.col-neighbor-active { color: var(--color-white); }
+.table-protocols th a:hover { color: var(--color-accent); text-decoration: none; }
+/* Alice has no header for the last column, the button to expand a row */
+.table-protocols > thead > tr::after { content: ""; display: table-cell; position: sticky; top: var(--header-height); background: var(--color-primary); }
+/* Received, accepted, filtered, exported: the last four in neighbors_columns */
+.table-protocols th[class*="col-neighbor-routes_"],
+.table-protocols > tbody > tr > td:nth-last-child(-n + 5):not(:last-child) { text-align: right; }
+.table-protocols > tbody > tr > td:last-child { padding: 0 0.25rem; }
+.table-protocols .protocol-state-error { font-size: 0.8rem; color: var(--state-trying-ink); }
+
+.table-routes td { color: var(--color-text); overflow-wrap: break-word; }
+.table-routes .col-route-asn { white-space: nowrap; }
+.table-routes td span:hover { text-decoration: none; }
+.table-routes .route-network { width: auto; font-weight: 500; color: var(--color-link); }
+.table-routes .route-network:hover { color: var(--color-accent); text-decoration: underline; }
+.table-routes .noexport-reason, .table-routes .reject-reason { margin: 0.1rem 0 0; font-size: 0.8rem; }
+.table-routes .noexport-reason a, .table-routes .reject-reason a { color: var(--state-bad-ink); }
+
+/* Route flags. The tooltip is next to the icon, Alice has it off to the left. */
+.table-routes > tbody > tr > td.col-route-flags { padding-right: 0; padding-left: 0.5rem; }
+.table-routes .route-prefix-flag { position: relative; padding: 0; font-size: 0.85rem; color: var(--color-text-light); }
+.table-routes .route-prefix-flag + .route-prefix-flag { margin-left: 0.3rem; }
+.table-routes .route-prefix-flag div {
+  top: 50%;
+  left: calc(100% + 0.4rem);
+  z-index: 3;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  background: var(--color-hero-dark);
+  border-radius: 4px;
+  transform: translateY(-50%);
+  animation: none;
+}
+.table-routes .route-prefix-flag:hover div { animation: none; }
+.route-prefix-flags .rpki-valid.rpki-valid { color: var(--state-up-ink); }
+.route-prefix-flags .rpki-unknown.rpki-unknown,
+.route-prefix-flags .rpki-not-checked.rpki-not-checked { color: var(--state-idle-ink); }
+.route-prefix-flags .rpki-invalid.rpki-invalid,
+.route-prefix-flags .reject-candidate-route.reject-candidate-route { color: var(--state-bad-ink); }
+.route-prefix-flags .primary-route.primary-route { color: var(--color-accent); }
+
+/* ===== Pagination ===== */
+.pagination { display: inline-flex; flex-wrap: wrap; margin: 1.25rem 0 0; font-size: 0.9rem; }
+.pagination > li > a, .pagination > li > span,
+.pagination .pagination-select { color: var(--color-link); background: var(--color-surface); border-color: var(--color-border); }
+.pagination > li > a:hover, .pagination > li > a:focus { color: var(--color-accent); background: var(--color-bg-alt); border-color: var(--color-border); }
+.pagination > .active > a, .pagination > .active > a:hover, .pagination > .active > a:focus,
+.pagination li.active .pagination-select { color: #fff; background: var(--color-primary-light); border-color: var(--color-primary-light); }
+.pagination > .disabled > span, .pagination > .disabled > span:hover { color: var(--color-text-light); background: var(--color-surface); border-color: var(--color-border); }
+.pagination .pagination-select { height: auto; font-size: 0.9rem; }
+
+/* ===== BGP communities =====
+   Color is for what matters when debugging: good, undecided, bad. Everything
+   else has the brand tint, and communities without a name are gray. */
+.label { display: inline-block; padding: 0.25rem 0.55rem; font-size: 0.8rem; font-weight: 500; line-height: 1.4; text-align: left; white-space: normal; border-radius: 4px; }
+.label-info { color: var(--brand-ink); background: var(--brand-wash); }
+.label-bgp-community { margin: 0 0.35rem 0.35rem 0; }
+.label-bgp-unknown { color: var(--state-idle-ink); background: var(--state-idle-wash); }
+
+/* RPKI: 63055:1000:* and 64512:5x */
 .label-bgp-community-0-63055.label-bgp-community-1-1000.label-bgp-community-2-1,
-.label-bgp-community-0-64512.label-bgp-community-1-51 {
-  background-color: var(--rpki-valid);
-}
+.label-bgp-community-0-64512.label-bgp-community-1-51 { color: var(--state-up-ink); background: var(--state-up-wash); }
 .label-bgp-community-0-63055.label-bgp-community-1-1000.label-bgp-community-2-2,
-.label-bgp-community-0-64512.label-bgp-community-1-52 {
-  background-color: var(--rpki-unknown);
-}
-.label-bgp-community-0-63055.label-bgp-community-1-1000.label-bgp-community-2-3 {
-  background-color: var(--rpki-not-performed);
-}
+.label-bgp-community-0-63055.label-bgp-community-1-1000.label-bgp-community-2-3,
+.label-bgp-community-0-64512.label-bgp-community-1-50,
+.label-bgp-community-0-64512.label-bgp-community-1-52 { color: var(--state-idle-ink); background: var(--state-idle-wash); }
 .label-bgp-community-0-63055.label-bgp-community-1-1000.label-bgp-community-2-4,
-.label-bgp-community-0-64512.label-bgp-community-1-53 {
-  background-color: var(--rpki-invalid);
-}
+.label-bgp-community-0-64512.label-bgp-community-1-53 { color: var(--state-bad-ink); background: var(--state-bad-wash); }
 
-.select-bgp-community-0-63055.select-bgp-community-1-1900.select-bgp-community-0 {
-  color: var(--sfmix-purple);
+/* IRR: prefix or origin in the AS-SET of the client, or not */
+.label-bgp-community-0-63055.label-bgp-community-1-64512.label-bgp-community-2-11,
+.label-bgp-community-0-63055.label-bgp-community-1-64512.label-bgp-community-2-21,
+.label-bgp-community-0-63055.label-bgp-community-1-64512.label-bgp-community-2-31,
+.label-bgp-community-0-64512.label-bgp-community-1-11,
+.label-bgp-community-0-64512.label-bgp-community-1-21,
+.label-bgp-community-0-64512.label-bgp-community-1-31 { color: var(--state-up-ink); background: var(--state-up-wash); }
+.label-bgp-community-0-63055.label-bgp-community-1-64512.label-bgp-community-2-10,
+.label-bgp-community-0-63055.label-bgp-community-1-64512.label-bgp-community-2-20,
+.label-bgp-community-0-64512.label-bgp-community-1-10,
+.label-bgp-community-0-64512.label-bgp-community-1-20 { color: var(--state-trying-ink); background: var(--state-trying-wash); }
+
+/* Rejected: 63055:65520:* and 65520:* */
+.label-bgp-community-0-63055.label-bgp-community-1-65520,
+.label-bgp-community-0-65520 { color: var(--state-bad-ink); background: var(--state-bad-wash); }
+
+/* ===== Route details ===== */
+.modal-dialog { margin-top: calc(var(--header-height) + 1rem); }
+@media (min-width: 768px) { .modal-dialog { width: 720px; } }
+.modal-show .modal-content { color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 10px 28px var(--color-shadow-tint-strong); }
+.modal-header, .modal-footer { border-color: var(--color-border); }
+.bgp-attributes-modal .modal-header p { font-size: 0.85rem; color: var(--color-text-light); }
+.bgp-attributes-modal .modal-header h4 { font-size: 1.2rem; font-weight: 600; color: var(--color-heading); }
+.bgp-attributes-modal .table > tbody > tr > * { padding: 0.35rem 0.5rem; border: none; }
+.bgp-attributes-modal .table > tbody > tr > th { font-weight: 500; color: var(--color-text-light); }
+.close, .close:hover, .close:focus { color: var(--color-text); text-shadow: none; }
+
+/* ===== Errors ===== */
+.error-notify {
+  top: calc(var(--header-height) + 1rem);
+  right: 1rem;
+  width: min(420px, calc(100% - 2rem));
+  font-size: 0.9rem;
+  color: var(--state-bad-ink);
+  background: var(--state-bad-wash);
+  border: 1px solid var(--state-bad);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px var(--color-shadow-tint-strong);
+}
+.central { min-height: 40vh; }
+.central h1 { font-size: 1.5rem; font-weight: 600; color: var(--color-heading); text-shadow: none; }
+.loading-indicator { margin: 2rem auto; }
+.loading-indicator span span { background-color: var(--color-accent) !important; } /* Inline in react-spinners */
+
+/* ===== Snapshots (/data) ===== */
+.snapshots-page > .card + .card { margin-top: 1rem; }
+.snapshots-page .card-header { font-size: 1.2rem; font-weight: 600; color: var(--color-heading); }
+.snapshots-page .snapshot-omits { margin-top: 0.6rem; font-size: 0.8rem; color: var(--color-text-light); }
+.snapshots-page .table { font-size: 0.85rem; }
+code, pre { font-family: var(--font-mono); color: var(--color-text); background: var(--color-code-bg); border: none; }
+
+/* ===== Small screens ===== */
+@media (max-width: 1080px) {
+  /* Tables scroll sideways in their own box, so their header can not stick */
+  .card:has(> .table) { overflow-x: auto; }
+  .table > thead > tr > th, .table-protocols > thead > tr::after { position: static; }
+
+  /* No room for a row of tabs: a grid of buttons */
+  .page-sidebar { grid-template-columns: 1fr 1fr; gap: 0.5rem; padding-bottom: 1.25rem; }
+  .page-sidebar .sidebar-header .title { margin-bottom: 0.5rem; }
+  .page-sidebar .sidebar-header .logo,
+  .page-sidebar .snapshots-link,
+  .page-sidebar .routeservers-list { justify-self: stretch; }
+  .page-sidebar .routeservers-list { grid-column: 1 / -1; grid-row: 3; }
+  .page-sidebar .routeservers-list > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.5rem; }
+  .page-sidebar .logo a,
+  .page-sidebar .snapshots-link a,
+  .page-sidebar a.routeserver-id { min-height: 2.75rem; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+}
+@media (max-width: 600px) {
+  .page-sidebar { padding: 1.25rem 1rem; }
+  .page-sidebar .sidebar-header .title h1 { font-size: 1.6rem; }
+  .main-content-wrapper { padding: 1.25rem 1rem 2rem; }
+  .page-header { font-size: 1.25rem; }
+  .lookup-help { display: block; }
+  .lookup-help .lookup-examples { margin-top: 1.5rem; }
+  .table > tbody > tr > td { white-space: nowrap; }
 }
