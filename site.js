@@ -1,5 +1,6 @@
 /*
- * SFMIX site chrome around Alice: header, footer, color scheme, page titles.
+ * SFMIX site chrome around Alice: header, footer, color scheme, page titles,
+ * labels for the table cells.
  *
  * The menus mirror website/hugo.toml in sfmix/sfmix, the markup mirrors
  * website/layouts/partials/nav.html. Alice includes this file with `defer`, so
@@ -260,6 +261,33 @@
     }
   }
 
+  /* ----- Table cells with their column -----
+     On narrow screens every row of a table is a block, without the header
+     (style.css). Each cell gets the name of its column, to show as a label,
+     and in the neighbors table the column key, to lay out the block. */
+
+  function labelCells() {
+    app.querySelectorAll("table.table").forEach(function (table) {
+      var heads = table.querySelectorAll("thead th");
+      if (!heads.length) {
+        return;
+      }
+      table.querySelectorAll("tbody td").forEach(function (td) {
+        var th = heads[td.cellIndex];
+        var label = th ? th.textContent.trim() : "";
+        if (td.getAttribute("data-label") !== label) {
+          td.setAttribute("data-label", label);
+        }
+        var col = th && Array.from(th.classList).filter(function (c) {
+          return /^col-neighbor-/.test(c) && !/-(attr|active)$/.test(c);
+        })[0];
+        if (col && td.getAttribute("data-col") !== col.slice(13)) {
+          td.setAttribute("data-col", col.slice(13));
+        }
+      });
+    });
+  }
+
   // Links to related neighbors load a new page, so remember if the list is open
   function toggleRelated(e) {
     var related = e.target.closest(".card-related-peers h2");
@@ -274,6 +302,10 @@
   app.addEventListener("click", toggleRelated);
   app.addEventListener("keydown", toggleRelated);
 
-  new MutationObserver(showPage).observe(app, { childList: true, subtree: true });
-  showPage();
+  function update() {
+    showPage();
+    labelCells();
+  }
+  new MutationObserver(update).observe(app, { childList: true, subtree: true });
+  update();
 })();

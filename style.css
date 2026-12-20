@@ -251,8 +251,8 @@
 
 /* Other sessions of the neighbor on this route server */
 .related-peers { position: static; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; padding: 0; overflow: visible; }
-.related-peers li { height: auto; margin: 0; padding: 0; line-height: 1.5; background: none; border: none; box-shadow: none; }
-.related-peers li a { display: block; padding: 0.2rem 0.7rem; font-size: 0.85rem; border: 1px solid var(--color-border); border-radius: 6px; }
+.related-peers li { max-width: 100%; height: auto; margin: 0; padding: 0; line-height: 1.5; background: none; border: none; box-shadow: none; }
+.related-peers li a { display: block; padding: 0.2rem 0.7rem; overflow-wrap: anywhere; font-size: 0.85rem; border: 1px solid var(--color-border); border-radius: 6px; }
 .related-peers li a:hover { border-color: var(--color-accent); }
 .related-peers li.active a { color: #fff; background: var(--color-primary-light); border-color: var(--color-primary-light); }
 
@@ -327,6 +327,9 @@
 
 .table-routes td { color: var(--color-text); overflow-wrap: break-word; }
 .table-routes .col-route-asn { white-space: nowrap; }
+/* IPv6 addresses, the widest columns (routes_columns in alice.conf), may break
+   where the table would not fit otherwise. data-label is from site.js. */
+.table-routes > tbody > tr > td:is([data-label="Gateway"], [data-label="Next Hop"]) { overflow-wrap: anywhere; }
 .table-routes td span:hover { text-decoration: none; }
 .table-routes .route-network { width: auto; font-weight: 500; color: var(--color-link); }
 .table-routes .route-network:hover { color: var(--color-accent); text-decoration: underline; }
@@ -437,13 +440,16 @@
 .snapshots-page .card-header { font-size: 1.2rem; font-weight: 600; color: var(--color-heading); }
 .snapshots-page .snapshot-omits { margin-top: 0.6rem; font-size: 0.8rem; color: var(--color-text-light); }
 .snapshots-page .table { font-size: 0.85rem; }
+.snapshots-month li a { display: inline-block; } /* Alice puts no space between them */
 code, pre { font-family: var(--font-mono); color: var(--color-text); background: var(--color-code-bg); border: none; }
 
 /* ===== Small screens ===== */
 @media (max-width: 1080px) {
-  /* Tables scroll sideways in their own box, so their header can not stick */
+  /* Should a table still not fit, it scrolls sideways in its own box, so its
+     header can not stick */
   .card:has(> .table) { overflow-x: auto; }
   .table > thead > tr > th, .table-protocols > thead > tr::after { position: static; }
+  .table > thead > tr > th, .table > tbody > tr > td { padding-right: 0.45rem; padding-left: 0.45rem; }
 
   /* No room for a row of tabs: a grid of buttons */
   .page-sidebar { grid-template-columns: 1fr 1fr; gap: 0.5rem; padding-bottom: 1.25rem; }
@@ -457,6 +463,110 @@ code, pre { font-family: var(--font-mono); color: var(--color-text); background:
   .page-sidebar .snapshots-link a,
   .page-sidebar a.routeserver-id { min-height: 2.75rem; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
 }
+
+/* ===== Narrow screens: a block for each row =====
+   The routes of a search need 1040px as a table. Below 900px every row is a
+   block, and every cell has the name of its column in front of it, from its
+   data-label (site.js). Numbers and short values sit side by side, with the
+   name above. */
+@media (max-width: 900px) {
+  :is(.table-protocols, .table-routes, .table-snapshot-files),
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody { display: block; }
+  :is(.table-routes, .table-snapshot-files) > thead { display: none; }
+  .card:has(> .table) { overflow-x: visible; }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr:last-child { border-bottom: none; }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr > td {
+    position: relative;
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 0 0 0 6.5rem;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border: none;
+  }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr > td::before {
+    content: attr(data-label);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6rem;
+    font-size: 0.88em;
+    line-height: 1.648; /* 1.45 of the cell */
+    color: var(--color-text-light);
+    overflow-wrap: normal;
+  }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr > td:is([data-label=""], :not([data-label])) { padding-left: 0; }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr > td:is([data-label=""], :not([data-label]))::before { content: none; }
+  :is(.table-protocols, .table-routes, .table-snapshot-files) > tbody > tr > td:empty { display: none; }
+
+  /* Side by side, with the name above */
+  .table-protocols > tbody > tr > td:is([data-col="asn"], [data-col="state"], [data-col="Uptime"]),
+  .table-snapshot-files > tbody > tr > td.num { grid-column: span 4; }
+  .table-protocols > tbody > tr > td[data-col^="routes_"] { grid-column: span 3; }
+  .table-protocols > tbody > tr > td:is([data-col="asn"], [data-col="state"], [data-col="Uptime"], [data-col^="routes_"]),
+  .table-protocols > tbody > tr > td:nth-last-child(-n + 5):not(:last-child),
+  .table-snapshot-files > tbody > tr > td:is(.num, :last-child) { padding-left: 0; text-align: left; }
+  .table-protocols > tbody > tr > td:is([data-col="asn"], [data-col="state"], [data-col="Uptime"], [data-col^="routes_"])::before,
+  .table-snapshot-files > tbody > tr > td:is(.num, :last-child)::before { position: static; display: block; width: auto; }
+
+  /* Neighbors: the name, then the address */
+  .table-protocols > tbody > tr > td[data-col="Description"] { order: -2; padding-left: 0; font-size: 1rem; font-weight: 600; }
+  .table-protocols > tbody > tr > td[data-col="address"] { order: -1; padding-left: 0; }
+  .table-protocols > tbody > tr > td:is([data-col="Description"], [data-col="address"])::before { content: none; }
+  .table-protocols .protocol-state-error { display: block; font-weight: 400; }
+  .table-protocols > tbody > tr > td.col-ip-info { color: var(--color-text-light); }
+  /* The button for a row for each address family, next to the name */
+  .table-protocols > tbody > tr:has(.btn-extend) > td[data-col="Description"] { grid-column: 1 / -2; }
+  .table-protocols > tbody > tr > td:has(> .btn-extend) { grid-row: 1; grid-column: -2 / -1; justify-self: end; padding: 0; }
+
+  /* Neighbors: the header is a row of buttons to sort by */
+  .table-protocols > thead { display: block; background: var(--color-bg-alt); border-bottom: 1px solid var(--color-border); }
+  .table-protocols > thead > tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.65rem 0.9rem; }
+  .table-protocols > thead > tr::before { content: "Sort by"; margin-right: 0.2rem; font-size: 0.8rem; color: var(--color-text-light); }
+  .table-protocols > thead > tr::after { content: none; }
+  .table-protocols > thead > tr > th {
+    display: block;
+    padding: 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+  }
+  .table-protocols > thead > tr > th a,
+  .table-protocols th.col-neighbor-attr a { display: block; padding: 0.2rem 0.65rem; color: var(--color-link); }
+  .table-protocols > thead > tr > th.col-neighbor-active { background: var(--color-primary-light); border-color: var(--color-primary-light); }
+  .table-protocols > thead > tr > th.col-neighbor-active a { color: #fff; }
+  .table-protocols > thead > tr > th:hover { border-color: var(--color-accent); }
+
+  /* Routes: flags and network in the first line */
+  .table-routes > tbody > tr { grid-template-columns: auto 1fr; column-gap: 0.5rem; }
+  .table-routes > tbody > tr > td.col-route-flags { grid-column: 1; grid-row: 1; padding: 0; }
+  .table-routes > tbody > tr > td.col-route-network { grid-column: 2; grid-row: 1; padding: 0; font-size: 1rem; }
+  .table-routes > tbody > tr > td:is(.col-route-flags, .col-route-network)::before { content: none; }
+  .table-routes > tbody > tr > td.col-route-flags:not(:has(i)) { display: none; }
+  .table-routes > tbody > tr > td.col-route-flags:not(:has(i)) + td.col-route-network { grid-column: 1 / -1; }
+
+  /* Snapshot files: the file, then what is in it */
+  .table-snapshot-files > tbody > tr > td:first-child { padding-left: 0; font-size: 0.95rem; font-weight: 500; }
+  .table-snapshot-files > tbody > tr > td:first-child::before { content: none; }
+  .table-snapshot-files .checksum { display: block; max-width: none; font-size: 0.75rem; overflow-wrap: anywhere; }
+}
 @media (max-width: 600px) {
   .page-sidebar { padding: 1.25rem 1rem; }
   .page-sidebar .sidebar-header .title h1 { font-size: 1.6rem; }
@@ -464,5 +574,13 @@ code, pre { font-family: var(--font-mono); color: var(--color-text); background:
   .page-header { font-size: 1.25rem; }
   .lookup-help { display: block; }
   .lookup-help .lookup-examples { margin-top: 1.5rem; }
-  .table > tbody > tr > td { white-space: nowrap; }
+
+  /* Related neighbors: the address, then the numbers and the uptime */
+  .related-peers-rs-peer, .related-peers-rs-peer > tbody { display: block; }
+  .related-peers-rs-peer tr { display: flex; flex-wrap: wrap; gap: 0 0.75rem; padding: 0.15rem 0; }
+  .related-peers-rs-peer td { padding: 0; }
+  .related-peers-rs-peer td.peer-address { flex: 1 0 100%; overflow-wrap: anywhere; }
+  .related-peers-rs-peer td:empty { display: none; }
+
+  .snapshots-month .snapshot-time { display: block; }
 }

@@ -31,5 +31,11 @@ our sites read and write.
   an upgrade.
 - The right-aligned columns in the neighbors table are the last four in
   `[neighbors_columns]` of `alice.conf`.
+- Below 900px every table row is a block with the column names as labels.
+  `site.js` copies them from the header to each cell (`data-label`), and in the
+  neighbors table also the key of the column (`data-col`, from
+  `[neighbors_columns]`). The layout of the neighbors uses the keys `address`,
+  `asn`, `state`, `Uptime`, `Description` and `routes_*`, and the routes table
+  lets the columns titled `Gateway` and `Next Hop` (`[routes_columns]`) wrap.
 - Images and fonts are cached for a week. Rename a file when it changes. CSS
   and JavaScript have a version in the URL.
