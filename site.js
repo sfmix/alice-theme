@@ -302,9 +302,54 @@
   app.addEventListener("click", toggleRelated);
   app.addEventListener("keydown", toggleRelated);
 
+  /* ----- Checksums -----
+     A click on a checksum in the snapshot files copies it. */
+
+  var copyStatus = document.createElement("div");
+  copyStatus.className = "sr-only";
+  copyStatus.setAttribute("role", "status");
+  document.body.appendChild(copyStatus);
+  var copied = null;
+  var copiedTimer;
+
+  function prepareChecksums() {
+    app.querySelectorAll(".checksum:not([role])").forEach(function (sum) {
+      sum.setAttribute("role", "button");
+      sum.tabIndex = 0;
+      sum.title = "Copy to clipboard";
+    });
+  }
+
+  function showCopied(sum) {
+    clearTimeout(copiedTimer);
+    copied?.removeAttribute("data-copied");
+    copied = sum;
+    sum?.setAttribute("data-copied", "");
+    copyStatus.textContent = sum ? "Checksum copied" : "";
+    if (sum) {
+      copiedTimer = setTimeout(showCopied, 1500, null);
+    }
+  }
+
+  function copyChecksum(e) {
+    var sum = e.target.closest(".checksum");
+    if (!sum || (e.type === "keydown" && e.key !== "Enter" && e.key !== " ")) {
+      return;
+    }
+    e.preventDefault();
+    // Selected as well, to copy by hand if the browser does not allow this
+    getSelection().selectAllChildren(sum);
+    navigator.clipboard?.writeText(sum.textContent).then(
+      function () { getSelection().removeAllRanges(); showCopied(sum); },
+      function () { showCopied(null); });
+  }
+  app.addEventListener("click", copyChecksum);
+  app.addEventListener("keydown", copyChecksum);
+
   function update() {
     showPage();
     labelCells();
+    prepareChecksums();
   }
   new MutationObserver(update).observe(app, { childList: true, subtree: true });
   update();

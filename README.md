@@ -40,5 +40,8 @@ our sites read and write.
 - The manifest at the top of `/data` is part of `snapshots.intro` in `content.js`,
   which Alice inserts as HTML. Its URL is `url_base` in `[snapshots]` of
   `alice.conf`.
+- The checksums on `/data` are Alice's `code.checksum`. `site.js` makes them
+  buttons that copy, and `style.css` sizes that table so that all 64 digits fit
+  into the full page width. From 901px up to about 1080px they are cut.
 - Images and fonts are cached for a week. Rename a file when it changes. CSS
   and JavaScript have a version in the URL.
