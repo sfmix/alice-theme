@@ -437,6 +437,19 @@
 
 /* ===== Snapshots (/data) ===== */
 .snapshots-page > .card + .card { margin-top: 1rem; }
+/* The manifest, in the intro (content.js): what automation should use */
+.manifest {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--brand-wash);
+  border-left: 4px solid var(--color-accent);
+  border-radius: 6px;
+}
+.manifest h2 { margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 600; text-transform: none; color: var(--color-heading); }
+.manifest-url { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 600; text-decoration: underline; overflow-wrap: anywhere; }
+.manifest p { margin: 0.6rem 0; }
+.manifest p:last-child { margin-bottom: 0; }
+.manifest pre { margin: 0; font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
 .snapshots-page .card-header { font-size: 1.2rem; font-weight: 600; color: var(--color-heading); }
 .snapshots-page .snapshot-omits { margin-top: 0.6rem; font-size: 0.8rem; color: var(--color-text-light); }
 .snapshots-page .table { font-size: 0.85rem; }

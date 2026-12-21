@@ -37,5 +37,8 @@ our sites read and write.
   `[neighbors_columns]`). The layout of the neighbors uses the keys `address`,
   `asn`, `state`, `Uptime`, `Description` and `routes_*`, and the routes table
   lets the columns titled `Gateway` and `Next Hop` (`[routes_columns]`) wrap.
+- The manifest at the top of `/data` is part of `snapshots.intro` in `content.js`,
+  which Alice inserts as HTML. Its URL is `url_base` in `[snapshots]` of
+  `alice.conf`.
 - Images and fonts are cached for a week. Rename a file when it changes. CSS
   and JavaScript have a version in the URL.
